@@ -75,10 +75,8 @@ const Login = () => {
               {loading ? 'Logging in…' : role === 'admin' ? 'Log in as admin' : 'Log in as farmer'}
             </button>
           </form>
-          {role === 'farmer' ? (
+          {role === 'farmer' && (
             <p className="auth-alt">New to PestShield? <Link to="/register">Create a farmer account</Link></p>
-          ) : (
-            <p className="auth-note">Admin accounts are not created through public registration. An existing administrator adds them from the Users page.</p>
           )}
         </div>
       </main>
