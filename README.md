@@ -1,220 +1,403 @@
-# PestShield
+# PestShield – AI-Powered Pest Detection and Monitoring
 
-PestShield is a precision-agriculture web application for monitoring pest reports, crop health, farm activity, and location-based outbreak risk. It combines a React web client, a Node.js/Express API backed by MongoDB, and an optional Python AI image-classification service.
+PestShield is a precision agriculture platform designed to help farmers monitor pest activity, manage crop health, track farm activities, and identify potential pest outbreak risks.
+
+The platform combines an interactive React frontend, a Node.js and Express backend with MongoDB, and an optional Python-based AI image classification service to support smarter agricultural monitoring and decision-making.
 
 ## Features
 
-- Farmer and administrator accounts with role-based access.
-- Farm and crop management, with crop lifecycle guidance.
-- Pest and disease reporting with photo uploads and report status tracking.
-- Optional AI-assisted image predictions during reporting.
-- Administrator report review, pest library maintenance, and user management.
-- Outbreak alerts, map views, weather context, and field activity planning.
-- English-only responsive interface.
+- **User Authentication:** Separate farmer and administrator accounts with role-based access control.
+- **Farm Management:** Create and manage farms and maintain crop-related information.
+- **Crop Lifecycle Guidance:** Access crop lifecycle information and agricultural recommendations.
+- **Pest Reporting:** Submit pest and disease reports with photographs and track report status.
+- **AI-Powered Pest Detection:** Optional image classification service for AI-assisted pest identification.
+- **Admin Dashboard:** Review pest reports, manage users, and maintain the pest information library.
+- **Outbreak Monitoring:** Monitor pest outbreak alerts and location-based risk information.
+- **Interactive Maps:** Visualize farm locations, pest reports, and outbreak zones.
+- **Weather Information:** Access weather-related context for agricultural monitoring.
+- **Field Activity Planning:** Organize and manage farming activities.
+- **Responsive Interface:** User-friendly, English-language interface for different screen sizes.
 
-## Project structure
+## Technology Stack
+
+| Component | Technologies |
+|---|---|
+| Frontend | React 18, Vite, JavaScript, CSS |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| AI Service | Python, FastAPI, PyTorch |
+| API Communication | Axios, REST APIs |
+| Maps and Location | Map-based visualization and geolocation |
+| Authentication | JWT-based authentication |
+| Deployment | Vercel, Render |
+
+## Project Structure
 
 ```text
-pestshield-app/
-|-- client/           React 18 + Vite application
-|   \-- src/
-|       |-- api/         Axios API client
-|       |-- components/  Shared navigation, dialogs, maps, and dashboard layout
-|       |-- context/     Authentication context
-|       \-- pages/       Landing, auth, farmer, admin, map, and activity pages
-|-- server/           Express API and MongoDB models
-|   |-- config/       Database connection
-|   |-- controllers/
-|   |-- middleware/
-|   |-- models/
-|   |-- routes/
-|   |-- scripts/      Admin bootstrap and seed scripts
-|   \-- uploads/      Uploaded report images (local development)
-\-- ai-service/       FastAPI image prediction service (optional)
-    \-- models/       Trained model files and class_names.json
+PestShield-AI-Powered-Pest-Detection/
+│
+├── ai-service/                 # Python AI image classification service
+│   ├── models/                 # Trained models and class labels
+│   ├── app.py                  # FastAPI application
+│   ├── models.py               # Model-related functionality
+│   ├── class_names.py          # Class label definitions
+│   ├── requirements.txt        # Python dependencies
+│   └── README.md               # AI service documentation
+│
+├── client/                     # React frontend application
+│   ├── public/                 # Static assets
+│   ├── src/
+│   │   ├── api/                 # API communication
+│   │   ├── components/          # Reusable UI components
+│   │   ├── context/             # Authentication context
+│   │   ├── data/                # Application data
+│   │   ├── pages/               # Application pages
+│   │   ├── styles/              # Shared styles
+│   │   ├── App.jsx              # Main application component
+│   │   └── main.jsx             # Application entry point
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+│
+├── server/                     # Node.js and Express backend
+│   ├── config/                  # Database and application configuration
+│   ├── controllers/             # Request controllers
+│   ├── data/                    # Pest and crop information
+│   ├── middleware/              # Authentication and validation
+│   ├── models/                  # MongoDB models
+│   ├── routes/                  # API routes
+│   ├── scripts/                 # Database and admin scripts
+│   ├── services/                # Application services
+│   ├── utils/                   # Helper functions
+│   ├── validators/              # Request validation
+│   ├── package.json
+│   └── package-lock.json
+│
+├── allDistricts.csv              # District reference data
+├── render.yaml                  # Render deployment configuration
+├── .gitignore                   # Git ignored files
+└── README.md                    # Project documentation
 ```
 
 ## Requirements
 
-- Node.js and npm (the client uses Vite; the API requires Node.js).
-- A MongoDB instance. The server validates the selected environment's database name.
-- Python 3.10+ and pip if you want to run the AI service.
-- The trained model files if you want AI predictions; see [ai-service/README.md](ai-service/README.md).
+Before running the project, make sure you have installed:
 
-## Quick start
+- [Node.js](https://nodejs.org/) and npm.
+- [MongoDB](https://www.mongodb.com/) database.
+- [Python 3.10+](https://www.python.org/) and pip (required only for the AI service).
+- Trained AI model files (required only for AI-powered predictions).
 
-This starts the website and API in local demo mode. You need a MongoDB connection string for a database named `pestshield_demo`.
+## Installation and Setup
 
-1. Configure `server/.env.demo` with `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, and the initial admin values (`ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`). The server's environment files are private and should not be committed. If you are creating the file for the first time, use `server/.env.example` as a template and add `PESTSHIELD_MODE=demo` and `AI_SERVICE_URL=http://localhost:8000` if needed.
-2. In a terminal, install and start the API:
+### 1. Clone the Repository
 
-   ```powershell
-   cd server
-   npm install
-   npm run dev
-   ```
+```bash
+git clone https://github.com/dhanashreehingnekar28/PestShield-AI-Powered-Pest-Detection.git
 
-3. In a second terminal, install and start the website:
-
-   ```powershell
-   cd client
-   npm install
-   Copy-Item .env.example .env
-   npm run dev
-   ```
-
-4. Open `http://localhost:5173`. Confirm the API is running at `http://localhost:5000/api/health`.
-
-AI image predictions are optional. To enable them, configure the model files as described in [ai-service/README.md](ai-service/README.md), then start the Python service in a third terminal using the instructions under [Optional AI service](#optional-ai-service).
-
-## Configuration
-
-### API server
-
-The API loads one of `server/.env.demo` or `server/.env.real`. `PESTSHIELD_MODE` selects which file is loaded; it defaults to `demo` when the environment variable is unset. The database name in `MONGO_URI` must be `pestshield_demo` in demo mode or `pestshield_real` in real mode. The server exits if the selected database name does not match.
-
-Create the environment file you intend to use from the template, then fill in local values:
-
-```powershell
-Copy-Item server/.env.example server/.env.demo
+cd PestShield-AI-Powered-Pest-Detection
 ```
 
-Set `MONGO_URI` to your MongoDB connection string for the selected PestShield database and set `JWT_SECRET` to a long, private random value. Set `CLIENT_URL` to the client origin (normally `http://localhost:5173`). For the initial administrator account, set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD`; the server bootstrap creates the administrator only when one does not already exist. `AI_SERVICE_URL` is optional and defaults to `http://localhost:8000`.
+### 2. Configure the Backend
 
-Do not commit `.env` files or real credentials. The server ignores `.env`; keep mode-specific files private as well. Use separate credentials and databases for demo and real environments.
+Navigate to the server directory:
 
-### Client
+```bash
+cd server
+```
 
-The client reads `VITE_API_URL` at build/start time. Copy the template and point it at the API:
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create the environment configuration file:
 
 ```powershell
-Copy-Item client/.env.example client/.env
+Copy-Item .env.example .env.demo
 ```
+
+Configure the following environment variables in `server/.env.demo`:
+
+```env
+PESTSHIELD_MODE=demo
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_private_jwt_secret
+CLIENT_URL=http://localhost:5173
+
+ADMIN_NAME=Administrator
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=your_admin_password
+
+AI_SERVICE_URL=http://localhost:8000
+```
+
+**Important:** Use a MongoDB database named `pestshield_demo` when running in demo mode. The server validates the database name before connecting.
+
+Start the backend:
+
+```bash
+npm run dev
+```
+
+The backend runs on:
+
+```text
+http://localhost:5000
+```
+
+API health check:
+
+```text
+http://localhost:5000/api/health
+```
+
+### 3. Configure the Frontend
+
+Open a second terminal and navigate to the client directory:
+
+```bash
+cd client
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Create the environment file:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Configure `client/.env`:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
-The client defaults to that API URL when `VITE_API_URL` is not set.
-
-### AI service
-
-The Node API forwards prediction requests to `AI_SERVICE_URL` (default `http://localhost:8000`). The browser talks to the Node API, not directly to FastAPI. Put the trained model files and `class_names.json` under `ai-service/models/`. The model filenames currently expected by the service are `groundnut_mobilenet_v2.pt`, `potato_mobilenet_v2.pt`, and `chilli_mobilenet_v2.pt`. Full model setup and troubleshooting is in [ai-service/README.md](ai-service/README.md).
-
-## Run locally
-
-Install JavaScript dependencies once in each application directory:
-
-```powershell
-cd server
-npm install
-cd ../client
-npm install
-```
-
-For local development, start the API and client in separate terminals from the project root:
-
-```powershell
-cd server
-npm run dev
-```
-
-```powershell
-cd client
-npm run dev
-```
-
-The API runs on port `5000` by default; the Vite client runs on port `5173`. Check API availability at `http://localhost:5000/api/health` (expected response: `{"status":"ok"}`). Open `http://localhost:5173` for the website.
-
-To run the API in real mode, select it in the environment before starting the server. In PowerShell:
-
-```powershell
-$env:PESTSHIELD_MODE = 'real'
-cd server
-npm run dev
-```
-
-In bash:
+Start the frontend:
 
 ```bash
-export PESTSHIELD_MODE=real
-cd server
 npm run dev
 ```
 
-Ensure `server/.env.real` points to the `pestshield_real` database. For demo mode, leave `PESTSHIELD_MODE` unset or set it to `demo`; configure `server/.env.demo` for `pestshield_demo`.
+Open the application in your browser:
 
-### Optional AI service
+```text
+http://localhost:5173
+```
 
-From a third terminal:
+### 4. Configure the Optional AI Service
+
+The AI service provides image-based pest classification. It is optional and can be run separately from the main application.
+
+Open a third terminal:
+
+```bash
+cd ai-service
+```
+
+Create a Python virtual environment:
+
+```bash
+python -m venv venv
+```
+
+Activate the environment on Windows:
 
 ```powershell
-cd ai-service
-python -m venv venv
 venv\Scripts\Activate.ps1
+```
+
+Install Python dependencies:
+
+```bash
 pip install -r requirements.txt
+```
+
+Place the trained model files and `class_names.json` inside:
+
+```text
+ai-service/models/
+```
+
+The service currently expects these model filenames:
+
+- `groundnut_mobilenet_v2.pt`
+- `potato_mobilenet_v2.pt`
+- `chilli_mobilenet_v2.pt`
+
+Start the AI service:
+
+```bash
 python -m uvicorn app:app --reload --port 8000
 ```
 
-On macOS/Linux, activate the environment with `source venv/bin/activate`. The AI service exposes `GET /health` and `POST /predict`; the application calls prediction through the authenticated Node route `POST /api/pest-detection/predict`.
+The AI service runs at:
 
-## Main application routes
+```text
+http://localhost:8000
+```
+
+Available endpoints:
+
+- `GET /health` – Check AI service availability.
+- `POST /predict` – Perform image classification.
+
+The frontend communicates with the Node.js backend, which forwards prediction requests to the Python AI service.
+
+For additional model setup and troubleshooting, refer to [AI Service Documentation](ai-service/README.md).
+
+## Application Modules
+
+| Module | Description |
+|---|---|
+| Landing Page | Introduces PestShield and its functionality. |
+| Authentication | Handles farmer registration and login. |
+| Farmer Dashboard | Provides an overview of farming activities and pest information. |
+| Farm Management | Allows farmers to create and manage farm details. |
+| Crop Lifecycle | Displays crop growth stages and related guidance. |
+| Pest Reporting | Allows farmers to report pests and upload images. |
+| My Reports | Displays submitted reports and their statuses. |
+| AI Pest Detection | Provides AI-assisted image classification. |
+| Outbreak Monitoring | Displays pest alerts and outbreak information. |
+| Interactive Map | Visualizes geographical pest activity. |
+| Field Activities | Helps organize agricultural activities. |
+| Admin Dashboard | Provides administrative monitoring and management. |
+| User Management | Allows administrators to manage user accounts. |
+| Pest Management | Allows administrators to maintain pest information. |
+
+## Main Application Routes
 
 | Route | Access | Purpose |
-| --- | --- | --- |
+|---|---|---|
 | `/` | Public | Landing page |
-| `/login` | Public | Sign in |
-| `/register` | Public | Create a farmer account |
-| `/dashboard` | Farmer or admin | Role-specific dashboard |
-| `/create-farm` | Farmer | Add a farm |
-| `/crop-lifecycle/:crop` | Signed-in user | Crop lifecycle information |
-| `/report-pest` | Farmer | Submit a pest report and photo |
-| `/my-reports` | Farmer | Review personal reports |
+| `/login` | Public | User login |
+| `/register` | Public | Farmer registration |
+| `/dashboard` | Farmer / Admin | Role-based dashboard |
+| `/create-farm` | Farmer | Create a farm |
+| `/crop-lifecycle/:crop` | Authenticated | Crop lifecycle information |
+| `/report-pest` | Farmer | Submit pest reports |
+| `/my-reports` | Farmer | View submitted reports |
 | `/activities` | Farmer | Manage field activities |
-| `/map` | Signed-in user | View outbreak map |
-| `/admin` | Admin | Review and manage pest reports |
+| `/map` | Authenticated | View outbreak maps |
+| `/admin` | Admin | Manage pest reports |
 | `/admin/users` | Admin | Manage users |
-| `/admin/pests` | Admin | Manage pest library entries |
+| `/admin/pests` | Admin | Manage pest information |
 
-The API has a health check at `GET /api/health`. The API route groups are mounted under `/api`: `/auth`, `/farms`, `/pests`, `/pest-reports`, `/pest-detection`, `/alerts`, `/admin/users`, `/map`, `/activities`, `/dashboard`, and `/weather`. Authentication uses bearer tokens; the client attaches the stored token to API requests.
+## API Overview
 
-## Seed data and administrator account
+The backend provides REST APIs organized into the following route groups:
 
-The server bootstraps the first administrator from the selected environment's `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` if an administrator does not already exist. The pest seed command is intentionally restricted to the demo database:
+| API Route | Functionality |
+|---|---|
+| `/api/auth` | Authentication and user accounts |
+| `/api/farms` | Farm management |
+| `/api/pests` | Pest information |
+| `/api/pest-reports` | Pest reporting |
+| `/api/pest-detection` | AI-assisted pest detection |
+| `/api/alerts` | Outbreak alerts |
+| `/api/admin/users` | User administration |
+| `/api/map` | Map and geographical information |
+| `/api/activities` | Field activity management |
+| `/api/dashboard` | Dashboard information |
+| `/api/weather` | Weather information |
+| `/api/health` | Backend health check |
 
-```powershell
+Authentication is handled using JWT bearer tokens. The frontend attaches the stored authentication token to authorized API requests.
+
+## Database and Admin Setup
+
+PestShield uses MongoDB for storing application data.
+
+The backend supports two operating modes:
+
+| Mode | Database |
+|---|---|
+| Demo | `pestshield_demo` |
+| Real | `pestshield_real` |
+
+The selected mode is controlled through `PESTSHIELD_MODE`.
+
+The backend loads the corresponding environment file:
+
+- Demo mode: `server/.env.demo`
+- Real mode: `server/.env.real`
+
+If `PESTSHIELD_MODE` is not specified, the application defaults to demo mode.
+
+The initial administrator account is created automatically using the configured `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` values when an administrator does not already exist.
+
+To populate demo database seed data:
+
+```bash
 cd server
 npm run seed
 ```
 
-Do not run the seed script expecting it to populate a real database; it refuses non-demo databases.
+**Note:** The seed command is restricted to the demo database and will not populate the real database.
 
-## Build the client
+## Build for Production
 
-```powershell
+To create a production build of the frontend:
+
+```bash
 cd client
 npm run build
 ```
 
-To serve the generated production build locally:
+To preview the production build locally:
 
-```powershell
+```bash
 npm run preview
 ```
 
-## Security and operational notes
+The backend and frontend can be deployed separately using their respective hosting configurations.
 
-- Never commit database URIs, JWT secrets, administrator passwords, or populated environment files.
-- Use a unique, strong `JWT_SECRET` and restrict `CLIENT_URL` to the deployed frontend origin in production.
-- Uploaded photos are stored by the API under `server/uploads` in the current configuration. Use persistent storage and appropriate backups when deploying.
-- The API periodically checks and expires outdated outbreak alerts.
-- The AI service requires compatible trained model files; without them, AI prediction cannot be used, though the rest of the application can run.
+The root `render.yaml` file provides Render deployment configuration.
+
+## Security and Configuration Notes
+
+- Never commit `.env` files, database connection strings, JWT secrets, or administrator passwords.
+- Keep environment-specific configuration files private.
+- Use strong and unique JWT secrets.
+- Configure `CLIENT_URL` with the correct frontend origin.
+- Use separate MongoDB databases and credentials for demo and real environments.
+- Use persistent storage for uploaded images in production.
+- Keep trained AI model files available when enabling image predictions.
+- The main application can operate without the optional AI service.
 
 ## Troubleshooting
 
-- **MongoDB connection/database mismatch:** verify the selected mode, that its environment file exists, and that the URI uses `pestshield_demo` or `pestshield_real` as appropriate.
-- **Missing JWT secret:** set `JWT_SECRET` in the selected server environment file.
-- **Browser CORS error:** set `CLIENT_URL` to the exact client origin, including scheme and port.
-- **AI prediction unavailable:** start FastAPI, confirm `AI_SERVICE_URL`, and check that all crop model files and `class_names.json` are in `ai-service/models/`.
-- **Image upload fails:** confirm the API can write to `server/uploads` and that the request is made through the API.
-- **Client cannot reach the API:** verify the server is running and `VITE_API_URL` points to its `/api` base URL.
+| Issue | Suggested Solution |
+|---|---|
+| MongoDB connection error | Verify the MongoDB connection string and database name. |
+| Database mode mismatch | Check `PESTSHIELD_MODE` and the selected database. |
+| Missing JWT secret | Configure `JWT_SECRET` in the selected backend environment file. |
+| CORS error | Verify that `CLIENT_URL` matches the frontend origin. |
+| Frontend cannot connect to backend | Check that the backend is running and `VITE_API_URL` is correct. |
+| AI prediction unavailable | Verify that FastAPI is running and `AI_SERVICE_URL` is configured. |
+| Model loading error | Check that the trained model files and `class_names.json` are present. |
+| Image upload failure | Verify that the backend can write to its upload storage location. |
+
+## Future Scope
+
+PestShield can be further enhanced through:
+
+- Improved AI-based pest and disease recognition.
+- Expanded crop-specific recommendations.
+- More advanced outbreak prediction and monitoring.
+- Enhanced geographical visualization.
+- Additional agricultural data integrations.
+
+## Project Repository
+
+**GitHub:** [PestShield – AI-Powered Pest Detection](https://github.com/dhanashreehingnekar28/PestShield-AI-Powered-Pest-Detection)
+
+---
+
+*PestShield – Supporting smarter farming through AI-powered pest detection, monitoring, and precision agriculture.*
