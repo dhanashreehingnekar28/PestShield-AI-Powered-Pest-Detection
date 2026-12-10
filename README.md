@@ -16,22 +16,22 @@ PestShield is a precision-agriculture web application for monitoring pest report
 
 ```text
 pestshield-app/
-â”œâ”€â”€ client/       React 18 + Vite application
-â”‚   â””â”€â”€ src/
-â”‚       â”œâ”€â”€ api/         Axios API client
-â”‚       â”œâ”€â”€ components/  Shared navigation, dialogs, maps, and dashboard layout
-â”‚       â”œâ”€â”€ context/     Authentication context
-â”‚       â””â”€â”€ pages/       Landing, auth, farmer, admin, map, and activity pages
-â”œâ”€â”€ server/       Express API and MongoDB models
-â”‚   â”œâ”€â”€ config/    Database connection
-â”‚   â”œâ”€â”€ controllers/
-â”‚   â”œâ”€â”€ middleware/
-â”‚   â”œâ”€â”€ models/
-â”‚   â”œâ”€â”€ routes/
-â”‚   â”œâ”€â”€ scripts/  Admin bootstrap and seed scripts
-â”‚   â””â”€â”€ uploads/  Uploaded report images (local development)
-â””â”€â”€ ai-service/   FastAPI image prediction service (optional)
-    â””â”€â”€ models/   Trained model files and class_names.json
+|-- client/           React 18 + Vite application
+|   \-- src/
+|       |-- api/         Axios API client
+|       |-- components/  Shared navigation, dialogs, maps, and dashboard layout
+|       |-- context/     Authentication context
+|       \-- pages/       Landing, auth, farmer, admin, map, and activity pages
+|-- server/           Express API and MongoDB models
+|   |-- config/       Database connection
+|   |-- controllers/
+|   |-- middleware/
+|   |-- models/
+|   |-- routes/
+|   |-- scripts/      Admin bootstrap and seed scripts
+|   \-- uploads/      Uploaded report images (local development)
+\-- ai-service/       FastAPI image prediction service (optional)
+    \-- models/       Trained model files and class_names.json
 ```
 
 ## Requirements
