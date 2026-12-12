@@ -9,6 +9,43 @@ const { asyncHandler } = require('../middleware/errorHandler');
 const weatherCache = new Map();
 const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
 
+async function fetchWttrFallback(latitude, longitude) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const res = await fetch(
+      `https://wttr.in/${encodeURIComponent(latitude)},${encodeURIComponent(longitude)}?format=j1`,
+      { signal: controller.signal, headers: { 'User-Agent': 'PestShield/1.0' } }
+    );
+    if (!res.ok) return null;
+    const json = await res.json();
+    const cond = json?.current_condition?.[0];
+    if (!cond) return null;
+    return {
+      weather: {
+        temperature: Number(cond.temp_C),
+        humidity: Number(cond.humidity),
+        precipitation: Number(cond.precipMM),
+        windSpeed: Number(cond.windspeedKmph),
+        weatherCode: Number(cond.weatherCode),
+        observedAt: cond.localObsDateTime || new Date().toISOString(),
+        timezone: 'auto',
+        units: {
+          temperature_2m: '°C',
+          relative_humidity_2m: '%',
+          precipitation: 'mm',
+          wind_speed_10m: 'km/h'
+        }
+      },
+      provider: 'wttr.in'
+    };
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 // GET /api/weather/farm/:farmId
 // Admin can view any farm; farmers can view only their own farms.
 router.get(
@@ -96,36 +133,45 @@ router.get(
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
 
-    let response;
-
+    let weatherResult = null;
     try {
-      response = await fetch(
+      const response = await fetch(
         `https://api.open-meteo.com/v1/forecast?${params}`,
         { signal: controller.signal }
       );
-    } catch (error) {
-      return res.status(502).json({
-        success: false,
-        message: 'Weather service is temporarily unavailable'
-      });
+      if (response.ok) {
+        const weatherData = await response.json();
+        const current = weatherData.current;
+        if (current) {
+          weatherResult = {
+            weather: {
+              temperature: current.temperature_2m,
+              humidity: current.relative_humidity_2m,
+              precipitation: current.precipitation,
+              windSpeed: current.wind_speed_10m,
+              weatherCode: current.weather_code,
+              observedAt: current.time,
+              timezone: weatherData.timezone,
+              units: weatherData.current_units
+            },
+            provider: 'Open-Meteo'
+          };
+        }
+      }
+    } catch {
+      // Fall through to fallback provider
     } finally {
       clearTimeout(timeout);
     }
 
-    if (!response.ok) {
-      return res.status(502).json({
-        success: false,
-        message: 'Weather provider returned an error'
-      });
+    if (!weatherResult) {
+      weatherResult = await fetchWttrFallback(latitude, longitude);
     }
 
-    const weatherData = await response.json();
-    const current = weatherData.current;
-
-    if (!current) {
+    if (!weatherResult) {
       return res.status(502).json({
         success: false,
-        message: 'Weather information is unavailable'
+        message: 'Weather service is temporarily unavailable'
       });
     }
 
@@ -138,17 +184,8 @@ router.get(
         latitude,
         longitude
       },
-      weather: {
-        temperature: current.temperature_2m,
-        humidity: current.relative_humidity_2m,
-        precipitation: current.precipitation,
-        windSpeed: current.wind_speed_10m,
-        weatherCode: current.weather_code,
-        observedAt: current.time,
-        timezone: weatherData.timezone,
-        units: weatherData.current_units
-      },
-      provider: 'Open-Meteo'
+      weather: weatherResult.weather,
+      provider: weatherResult.provider
     };
     weatherCache.set(cacheKey, { ts: Date.now(), data: payload });
 
