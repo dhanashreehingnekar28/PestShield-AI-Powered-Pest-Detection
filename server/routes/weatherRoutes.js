@@ -6,6 +6,9 @@ const Farm = require('../models/Farm');
 const { protect, authorize } = require('../middleware/auth');
 const { asyncHandler } = require('../middleware/errorHandler');
 
+const weatherCache = new Map();
+const WEATHER_CACHE_TTL_MS = 10 * 60 * 1000;
+
 // GET /api/weather/farm/:farmId
 // Admin can view any farm; farmers can view only their own farms.
 router.get(
@@ -76,6 +79,20 @@ router.get(
       timezone: 'auto'
     });
 
+    const cacheKey = `${Number(latitude).toFixed(2)},${Number(longitude).toFixed(2)}`;
+    const cached = weatherCache.get(cacheKey);
+    if (cached && Date.now() - cached.ts < WEATHER_CACHE_TTL_MS) {
+      return res.json({
+        success: true,
+        data: {
+          ...cached.data,
+          farmId: String(farm._id),
+          farmName: farm.farmName,
+          cropType: farm.cropType
+        }
+      });
+    }
+
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
 
@@ -112,29 +129,32 @@ router.get(
       });
     }
 
+    const payload = {
+      farmId: String(farm._id),
+      farmName: farm.farmName,
+      cropType: farm.cropType,
+      locationSource: farm.location.source || 'Unknown',
+      coordinates: {
+        latitude,
+        longitude
+      },
+      weather: {
+        temperature: current.temperature_2m,
+        humidity: current.relative_humidity_2m,
+        precipitation: current.precipitation,
+        windSpeed: current.wind_speed_10m,
+        weatherCode: current.weather_code,
+        observedAt: current.time,
+        timezone: weatherData.timezone,
+        units: weatherData.current_units
+      },
+      provider: 'Open-Meteo'
+    };
+    weatherCache.set(cacheKey, { ts: Date.now(), data: payload });
+
     return res.json({
       success: true,
-      data: {
-        farmId: String(farm._id),
-        farmName: farm.farmName,
-        cropType: farm.cropType,
-        locationSource: farm.location.source || 'Unknown',
-        coordinates: {
-          latitude,
-          longitude
-        },
-        weather: {
-          temperature: current.temperature_2m,
-          humidity: current.relative_humidity_2m,
-          precipitation: current.precipitation,
-          windSpeed: current.wind_speed_10m,
-          weatherCode: current.weather_code,
-          observedAt: current.time,
-          timezone: weatherData.timezone,
-          units: weatherData.current_units
-        },
-        provider: 'Open-Meteo'
-      }
+      data: payload
     });
   })
 );
