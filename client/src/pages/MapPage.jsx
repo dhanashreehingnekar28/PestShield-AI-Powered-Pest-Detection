@@ -1,4 +1,4 @@
-import L from 'leaflet';
+﻿import L from 'leaflet';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import {
   MapContainer,
@@ -291,22 +291,22 @@ function FarmWeather({ farmId }) {
       {!loading && !error && weather && (
         <div style={{ marginTop: 6, lineHeight: 1.8 }}>
           <div>
-            ðŸŒ¡ï¸ <strong>Temperature:</strong>{' '}
-            {displayValue(weather.temperature, ' Â°C')}
+            <strong>Temperature:</strong>{' '}
+            {displayValue(weather.temperature, ' °C')}
           </div>
 
           <div>
-            ðŸ’§ <strong>Humidity:</strong>{' '}
+            <strong>Humidity:</strong>{' '}
             {displayValue(weather.humidity, '%')}
           </div>
 
           <div>
-            ðŸŒ§ï¸ <strong>Precipitation:</strong>{' '}
+            <strong>Precipitation:</strong>{' '}
             {displayValue(weather.precipitation, ' mm')}
           </div>
 
           <div>
-            ðŸ’¨ <strong>Wind speed:</strong>{' '}
+            <strong>Wind speed:</strong>{' '}
             {displayValue(weather.windSpeed, ' km/h')}
           </div>
 
