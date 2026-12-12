@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import AdminAnalytics from '../components/AdminAnalytics';
@@ -100,7 +100,7 @@ const AdminDashboard = () => {
                   <img src={`${API_ORIGIN}${r.image}`} alt={`${r.crop} report`} />
                   <div className="db-review-body">
                     <strong>{pestOf(r)}</strong>
-                    <span>{r.crop} Â· {r.severity} severity</span>
+                    <span>{r.crop} · {r.severity} severity</span>
                     <span>Reported by {r.farmer?.name || 'unknown'} {timeAgo(r.createdAt)}</span>
                     <span className={`db-ai ${r.aiConfidence && r.aiConfidence < 0.6 ? 'low' : ''}`}>
                       {r.detectionMethod === 'AI-Assisted'
@@ -133,7 +133,7 @@ const AdminDashboard = () => {
                   <strong>{a.pestName} on {a.crop}</strong>
                   <span>{a.severity}</span>
                 </div>
-                <span>{a.triggeringReports?.length || 0} reports within {a.radiusKm} km Â· {timeAgo(a.createdAt)}</span>
+                <span>{a.triggeringReports?.length || 0} reports within {a.radiusKm} km · {timeAgo(a.createdAt)}</span>
                 <br />
                 <button onClick={() => resolve(a._id)}>Mark as resolved</button>
               </div>

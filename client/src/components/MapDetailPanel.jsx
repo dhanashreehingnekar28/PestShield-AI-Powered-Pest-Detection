@@ -1,4 +1,4 @@
-import './MapDetailPanel.css';
+﻿import './MapDetailPanel.css';
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace('/api', '');
 const RISK_COLORS = { Low: '#e0b400', Medium: '#f08a24', High: '#d62f2f' };
