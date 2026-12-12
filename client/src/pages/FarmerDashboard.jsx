@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
@@ -98,7 +98,7 @@ const FarmerDashboard = () => {
           <p className="db-summary">
             {loading
               ? 'Loading your farm dataâ€¦'
-              : `${farms.length} ${farms.length === 1 ? 'farm' : 'farms'} Â· ${reports.length} reports (${pending} awaiting review) Â· ${activeAlerts.length} active ${activeAlerts.length === 1 ? 'alert' : 'alerts'}`}
+              : `${farms.length} ${farms.length === 1 ? 'farm' : 'farms'} · ${reports.length} reports (${pending} awaiting review) · ${activeAlerts.length} active ${activeAlerts.length === 1 ? 'alert' : 'alerts'}`}
           </p>
         </div>
 
@@ -126,7 +126,7 @@ const FarmerDashboard = () => {
                 </div>
                 <AlertActionCenter alert={a} onMarkRead={markRead} />
                 <div className="db-alert-foot">
-                  <span>Within {a.radiusKm} km Â· {timeAgo(a.createdAt)}</span>
+                  <span>Within {a.radiusKm} km · {timeAgo(a.createdAt)}</span>
                   {isUnread(a) && <button onClick={() => markRead(a._id)}>Mark as read</button>}
                 </div>
               </article>
@@ -172,7 +172,7 @@ const FarmerDashboard = () => {
                 <li key={r._id}>
                   <div>
                     <strong>{pestOf(r)}</strong>
-                    <span>{r.crop} Â· {timeAgo(r.createdAt)}</span>
+                    <span>{r.crop} · {timeAgo(r.createdAt)}</span>
                   </div>
                   <span className={`db-status st-${r.status}`}>{r.status}</span>
                 </li>
