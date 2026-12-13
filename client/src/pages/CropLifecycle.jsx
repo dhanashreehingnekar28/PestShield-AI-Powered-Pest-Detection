@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import BackButton from '../components/BackButton';
 import api from '../api/axios';
@@ -14,11 +14,11 @@ const CropLifecycle = () => {
   return (
     <div className="page">
       <BackButton />
-      <h2>{crop} â€” Crop Lifecycle</h2>
+      <h2>{crop} — Crop Lifecycle</h2>
       <div className="timeline">
         {stages.map((s, i) => (
           <div key={i} className="timeline-item">
-            <strong>Day {s.day} â€” {s.stage}</strong>
+            <strong>Day {s.day} — {s.stage}</strong>
             <p>{s.task}</p>
           </div>
         ))}
